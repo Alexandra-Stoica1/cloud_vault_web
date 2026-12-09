@@ -8,14 +8,12 @@ import { getBucket } from "@/features/buckets/server/queries"
 import { BucketPageMenu } from "@/features/buckets/ui/bucket-page-menu"
 import { BucketSummary } from "@/features/buckets/ui/bucket-summary"
 import { getFolders } from "@/features/folders/server/queries"
-import { folderPath } from "@/features/folders/tree"
 import { CreateFolderButton } from "@/features/folders/ui/create-folder-button"
 import { FolderBrowser } from "@/features/folders/ui/folder-browser"
-import { FOLDER_PARAM, routes } from "@/lib/routes"
+import { routes } from "@/lib/routes"
 
 type BucketPageProps = {
   params: Promise<{ bucketId: string }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export async function generateMetadata({
@@ -25,22 +23,14 @@ export async function generateMetadata({
   return { title: bucket.name }
 }
 
-export default async function BucketPage({
-  params,
-  searchParams,
-}: BucketPageProps) {
-  const [{ bucketId }, query] = await Promise.all([params, searchParams])
+/** The open folder (?folder=<id>) is read on the client, so switching folders stays instant. */
+export default async function BucketPage({ params }: BucketPageProps) {
+  const { bucketId } = await params
   const [user, bucket, folders] = await Promise.all([
     requireUser(),
     getBucket(bucketId),
     getFolders(bucketId),
   ])
-  const folderParam = query[FOLDER_PARAM]
-  // An unknown id (e.g. a deleted folder) gives an empty path: the bucket root.
-  const path = folderPath(
-    folders,
-    typeof folderParam === "string" ? folderParam : null
-  )
 
   return (
     <>
@@ -58,18 +48,14 @@ export default async function BucketPage({
         description={<BucketSummary bucket={bucket} currentUserId={user.id} />}
         actions={
           <>
-            <CreateFolderButton
-              bucketId={bucket.id}
-              parent={path.at(-1) ?? null}
-            />
+            <CreateFolderButton bucketId={bucket.id} folders={folders} />
             <BucketPageMenu bucket={bucket} currentUserId={user.id} />
           </>
         }
       />
       <FolderBrowser
-        bucket={bucket}
+        bucket={{ id: bucket.id, name: bucket.name }}
         folders={folders}
-        path={path}
         viewer={{
           userId: user.id,
           isBucketOwner: bucket.owner.id === user.id,

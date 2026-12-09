@@ -7,19 +7,21 @@ import { Button } from "@/components/ui/button"
 
 import type { Folder } from "../types"
 import { CreateFolderDialog } from "./create-folder-dialog"
+import { useFolderPath } from "./open-folder"
 
 type CreateFolderButtonProps = {
   bucketId: string
-  /** The open folder; null = the bucket root. */
-  parent: Pick<Folder, "id" | "name"> | null
+  /** Every folder of the bucket, to find the open one. */
+  folders: Folder[]
 }
 
-/** "New folder" button that opens the create dialog. */
+/** "New folder" button that opens the create dialog for the open folder. */
 export function CreateFolderButton({
   bucketId,
-  parent,
+  folders,
 }: CreateFolderButtonProps) {
   const [open, setOpen] = useState(false)
+  const parent = useFolderPath(folders).at(-1) ?? null
 
   return (
     <>

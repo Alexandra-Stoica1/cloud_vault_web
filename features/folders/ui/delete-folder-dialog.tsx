@@ -1,12 +1,10 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { routes } from "@/lib/routes"
 
 import { deleteFolderAction } from "../actions"
 import type { Folder } from "../types"
+import { openFolder } from "./open-folder"
 
 type DeleteFolderDialogProps = {
   folder: Folder
@@ -23,12 +21,10 @@ export function DeleteFolderDialog({
   open,
   onOpenChange,
 }: DeleteFolderDialogProps) {
-  const router = useRouter()
-
   const confirm = async () => {
     const result = await deleteFolderAction(folder)
     if (!result.message && isInOpenPath) {
-      router.replace(routes.bucket(folder.bucketId, folder.parentId))
+      openFolder(folder.bucketId, folder.parentId, { replace: true })
     }
     return result
   }

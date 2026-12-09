@@ -1,3 +1,5 @@
+"use client"
+
 import { FolderOpen } from "lucide-react"
 
 import { EmptyState } from "@/components/empty-state"
@@ -9,22 +11,20 @@ import { CreateFolderButton } from "./create-folder-button"
 import { FolderBreadcrumbs } from "./folder-breadcrumbs"
 import { FolderList } from "./folder-list"
 import { FolderTree } from "./folder-tree"
+import { useFolderPath } from "./open-folder"
 
 type FolderBrowserProps = {
   bucket: { id: string; name: string }
   folders: Folder[]
-  /** The open folder and its parents; empty at the bucket root. */
-  path: Folder[]
   viewer: FolderViewer
 }
 
-/** The bucket's contents: breadcrumbs, the folder tree and the open folder's subfolders. */
-export function FolderBrowser({
-  bucket,
-  folders,
-  path,
-  viewer,
-}: FolderBrowserProps) {
+/**
+ * The bucket's contents: breadcrumbs, the folder tree and the open folder's subfolders.
+ * The open folder comes from the URL, so opening one needs no request to the server.
+ */
+export function FolderBrowser({ bucket, folders, viewer }: FolderBrowserProps) {
+  const path = useFolderPath(folders)
   const current = path.at(-1) ?? null
   const subfolders = childFolders(folders, current?.id ?? null)
 
@@ -58,7 +58,7 @@ export function FolderBrowser({
               title="This folder is empty"
               description="Create a folder to organize this bucket. Uploading files is coming in a later version."
               action={
-                <CreateFolderButton bucketId={bucket.id} parent={current} />
+                <CreateFolderButton bucketId={bucket.id} folders={folders} />
               }
             />
           )}
