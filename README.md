@@ -41,10 +41,9 @@ app/
   error.tsx         error page with a Try again button
 components/
   ui/               shadcn components
-  form/             FormField and the fields built on it (text, textarea, checkbox),
-                    SubmitButton, FormAlert
+  form/             FormField and the fields built on it (text, textarea, checkbox, select), SubmitButton, FormAlert
   app/              application shell: sidebar, mobile menu, header, navigation links
-  page-header.tsx, empty-state.tsx, detail-grid.tsx, confirm-dialog.tsx, ...
+  page-header.tsx, empty-state.tsx, detail-grid.tsx, confirm-dialog.tsx, form-dialog.tsx, ...
 features/
   auth/
     actions.ts      Server Actions: login, register, logout
@@ -58,6 +57,13 @@ features/
     schemas.ts      zod validation, same rules as the API
     server/         bucketsApi (/api/buckets) and the page queries
     ui/             BucketsTable, BucketForm and its dialog, delete dialog, badges
+  folders/
+    actions.ts      Server Actions: create, rename, move, delete
+    schemas.ts      zod validation, same rules as the API
+    tree.ts         tree, paths and move destinations built from the flat folder list
+    permissions.ts  who can change a folder: the bucket owner or its creator
+    server/         foldersApi (/api/buckets/{id}/folders, /api/folders) and the page query
+    ui/             FolderBrowser, FolderTree, breadcrumbs, folder list, dialogs, menu
 lib/
   api/              server-side API client and ApiError
   config.ts         server settings from the environment
@@ -105,3 +111,19 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
   API. The forms show its messages, e.g. "The 'free' tier does not allow shared buckets."
 - After a change, the actions call `revalidatePath`, so the list and the details page show the
   new data without a reload.
+
+## Folders
+
+- The bucket page shows its folders: a tree on the left, the subfolders of the open folder on
+  the right and breadcrumbs above them. The open folder is in the URL
+  (`/buckets/<id>?folder=<folderId>`), so it survives a reload and can be shared. An unknown id,
+  e.g. a deleted folder, opens the bucket root.
+- The API returns all folders of a bucket as one flat list. `features/folders/tree.ts` builds the
+  tree, the breadcrumbs and the move destinations from `parentId`, so opening a folder needs no
+  extra request.
+- **New folder** creates a folder inside the open one. Each folder has a menu with Rename, Move
+  and Delete, shown only to the bucket owner and the folder's creator (the same rule as the API).
+- Move lists the bucket root and every folder with its full path, except the folder itself and
+  its subfolders. Deleting the open folder, or a folder above it, opens its parent.
+- Rename and Move both call `PUT /api/folders/{id}`, which replaces the name and the parent:
+  Rename sends the current parent and Move sends the current name.
