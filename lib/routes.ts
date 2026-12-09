@@ -1,9 +1,18 @@
+/** The query parameter with the folder open on the bucket page. */
+export const FOLDER_PARAM = "folder"
+
 export const routes = {
   home: "/",
   login: "/login",
   register: "/register",
   buckets: "/buckets",
-  bucket: (bucketId: string) => `/buckets/${encodeURIComponent(bucketId)}`,
+  /** The bucket page; with a folder id it opens that folder. */
+  bucket: (bucketId: string, folderId?: string | null) => {
+    const path = `/buckets/${encodeURIComponent(bucketId)}`
+    return folderId
+      ? `${path}?${FOLDER_PARAM}=${encodeURIComponent(folderId)}`
+      : path
+  },
 } as const
 
 /** Pages for visitors who are not signed in. Signed-in users are sent to the home page. */
