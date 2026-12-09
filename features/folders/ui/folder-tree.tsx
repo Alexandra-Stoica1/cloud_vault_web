@@ -1,13 +1,12 @@
 import { FolderOpen, Folder as FolderIcon, type LucideIcon } from "lucide-react"
-import Link from "next/link"
 
-import { routes } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 import { canManageFolder, type FolderViewer } from "../permissions"
 import { childFolders } from "../tree"
 import type { Folder } from "../types"
 import { FolderActionsMenu } from "./folder-actions-menu"
+import { FolderLink } from "./folder-link"
 
 type FolderTreeProps = {
   bucketId: string
@@ -39,7 +38,8 @@ export function FolderTree({
             <li key={folder.id}>
               <div className="flex items-center gap-1">
                 <TreeLink
-                  href={routes.bucket(bucketId, folder.id)}
+                  bucketId={bucketId}
+                  folderId={folder.id}
                   label={folder.name}
                   icon={isInOpenPath ? FolderOpen : FolderIcon}
                   active={folder.id === currentId}
@@ -63,7 +63,8 @@ export function FolderTree({
   return (
     <nav aria-label="Folder tree" className="space-y-1">
       <TreeLink
-        href={routes.bucket(bucketId)}
+        bucketId={bucketId}
+        folderId={null}
         label="Bucket root"
         icon={FolderOpen}
         active={currentId === null}
@@ -74,16 +75,24 @@ export function FolderTree({
 }
 
 type TreeLinkProps = {
-  href: string
+  bucketId: string
+  folderId: string | null
   label: string
   icon: LucideIcon
   active: boolean
 }
 
-function TreeLink({ href, label, icon: Icon, active }: TreeLinkProps) {
+function TreeLink({
+  bucketId,
+  folderId,
+  label,
+  icon: Icon,
+  active,
+}: TreeLinkProps) {
   return (
-    <Link
-      href={href}
+    <FolderLink
+      bucketId={bucketId}
+      folderId={folderId}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -94,6 +103,6 @@ function TreeLink({ href, label, icon: Icon, active }: TreeLinkProps) {
     >
       <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
       <span className="truncate">{label}</span>
-    </Link>
+    </FolderLink>
   )
 }

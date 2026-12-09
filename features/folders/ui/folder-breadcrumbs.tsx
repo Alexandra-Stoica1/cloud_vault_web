@@ -1,9 +1,7 @@
 import { ChevronRight } from "lucide-react"
-import Link from "next/link"
-
-import { routes } from "@/lib/routes"
 
 import type { Folder } from "../types"
+import { FolderLink } from "./folder-link"
 
 type Crumb = { id: string | null; name: string }
 
@@ -36,12 +34,13 @@ export function FolderBreadcrumbs({ bucket, path }: FolderBreadcrumbsProps) {
                 {name}
               </span>
             ) : (
-              <Link
-                href={routes.bucket(bucket.id, id)}
+              <FolderLink
+                bucketId={bucket.id}
+                folderId={id}
                 className="max-w-48 truncate rounded outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {name}
-              </Link>
+              </FolderLink>
             )}
           </li>
         ))}
