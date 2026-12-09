@@ -1,16 +1,16 @@
 import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 
-import { DetailGrid } from "@/components/detail-grid"
 import { PageHeader } from "@/components/page-header"
 import { TextLink } from "@/components/text-link"
 import { requireUser } from "@/features/auth/server/session"
 import { getBucket } from "@/features/buckets/server/queries"
-import { BucketAccessBadge } from "@/features/buckets/ui/bucket-access-badge"
-import { BucketOwnerActions } from "@/features/buckets/ui/bucket-owner-actions"
+import { BucketPageMenu } from "@/features/buckets/ui/bucket-page-menu"
+import { BucketSummary } from "@/features/buckets/ui/bucket-summary"
 import { getFolders } from "@/features/folders/server/queries"
+import { folderPath } from "@/features/folders/tree"
+import { CreateFolderButton } from "@/features/folders/ui/create-folder-button"
 import { FolderBrowser } from "@/features/folders/ui/folder-browser"
-import { formatBytes, formatDate } from "@/lib/format"
 import { FOLDER_PARAM, routes } from "@/lib/routes"
 
 type BucketPageProps = {
@@ -35,8 +35,12 @@ export default async function BucketPage({
     getBucket(bucketId),
     getFolders(bucketId),
   ])
-  const isOwner = bucket.owner.id === user.id
   const folderParam = query[FOLDER_PARAM]
+  // An unknown id (e.g. a deleted folder) gives an empty path: the bucket root.
+  const path = folderPath(
+    folders,
+    typeof folderParam === "string" ? folderParam : null
+  )
 
   return (
     <>
@@ -51,28 +55,25 @@ export default async function BucketPage({
           </TextLink>
         }
         title={bucket.name}
-        description={bucket.description}
-        actions={isOwner && <BucketOwnerActions bucket={bucket} />}
-      />
-      <BucketAccessBadge bucket={bucket} currentUserId={user.id} />
-      <DetailGrid
-        className="mt-4"
-        items={[
-          { label: "Size", value: formatBytes(bucket.usedBytes) },
-          { label: "Owner", value: isOwner ? "You" : bucket.owner.username },
-          {
-            label: "Members",
-            value: bucket.isShared ? bucket.memberCount : "Only you",
-          },
-          { label: "Created", value: formatDate(bucket.createdAt) },
-          { label: "Last updated", value: formatDate(bucket.updatedAt) },
-        ]}
+        description={<BucketSummary bucket={bucket} currentUserId={user.id} />}
+        actions={
+          <>
+            <CreateFolderButton
+              bucketId={bucket.id}
+              parent={path.at(-1) ?? null}
+            />
+            <BucketPageMenu bucket={bucket} currentUserId={user.id} />
+          </>
+        }
       />
       <FolderBrowser
         bucket={bucket}
         folders={folders}
-        folderId={typeof folderParam === "string" ? folderParam : null}
-        viewer={{ userId: user.id, isBucketOwner: isOwner }}
+        path={path}
+        viewer={{
+          userId: user.id,
+          isBucketOwner: bucket.owner.id === user.id,
+        }}
       />
     </>
   )

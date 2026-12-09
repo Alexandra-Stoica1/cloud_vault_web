@@ -3,7 +3,7 @@ import { FolderOpen } from "lucide-react"
 import { EmptyState } from "@/components/empty-state"
 
 import type { FolderViewer } from "../permissions"
-import { childFolders, folderPath } from "../tree"
+import { childFolders } from "../tree"
 import type { Folder } from "../types"
 import { CreateFolderButton } from "./create-folder-button"
 import { FolderBreadcrumbs } from "./folder-breadcrumbs"
@@ -13,8 +13,8 @@ import { FolderTree } from "./folder-tree"
 type FolderBrowserProps = {
   bucket: { id: string; name: string }
   folders: Folder[]
-  /** The folder from the URL; null or an unknown id (e.g. a deleted folder) opens the root. */
-  folderId: string | null
+  /** The open folder and its parents; empty at the bucket root. */
+  path: Folder[]
   viewer: FolderViewer
 }
 
@@ -22,26 +22,16 @@ type FolderBrowserProps = {
 export function FolderBrowser({
   bucket,
   folders,
-  folderId,
+  path,
   viewer,
 }: FolderBrowserProps) {
-  const path = folderPath(folders, folderId)
   const current = path.at(-1) ?? null
   const subfolders = childFolders(folders, current?.id ?? null)
-  const createButton = (
-    <CreateFolderButton bucketId={bucket.id} parent={current} />
-  )
 
   return (
-    <section aria-labelledby="contents-heading" className="mt-8">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2 id="contents-heading" className="text-lg font-semibold">
-            Contents
-          </h2>
-          <FolderBreadcrumbs bucket={bucket} path={path} />
-        </div>
-        {createButton}
+    <section aria-label="Bucket contents">
+      <div className="mb-3">
+        <FolderBreadcrumbs bucket={bucket} path={path} />
       </div>
       <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="h-fit rounded-lg border bg-card p-3">
@@ -67,7 +57,9 @@ export function FolderBrowser({
               icon={<FolderOpen aria-hidden="true" />}
               title="This folder is empty"
               description="Create a folder to organize this bucket. Uploading files is coming in a later version."
-              action={createButton}
+              action={
+                <CreateFolderButton bucketId={bucket.id} parent={current} />
+              }
             />
           )}
         </div>

@@ -3,8 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 /** Placeholder of the folder browser while the bucket page loads. */
 export function FolderBrowserSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading folders" className="mt-8">
-      <Skeleton className="mb-2 h-6 w-28" />
+    <div aria-busy="true" aria-label="Loading folders">
       <Skeleton className="mb-3 h-4 w-48" />
       <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <Skeleton className="h-48" />
