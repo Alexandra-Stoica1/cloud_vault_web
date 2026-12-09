@@ -41,10 +41,9 @@ app/
   error.tsx         error page with a Try again button
 components/
   ui/               shadcn components
-  form/             FormField and the fields built on it (text, textarea, checkbox),
-                    SubmitButton, FormAlert
+  form/             FormField and the fields built on it (text, textarea, checkbox, select), SubmitButton, FormAlert
   app/              application shell: sidebar, mobile menu, header, navigation links
-  page-header.tsx, empty-state.tsx, detail-grid.tsx, confirm-dialog.tsx, ...
+  page-header.tsx, empty-state.tsx, detail-grid.tsx, confirm-dialog.tsx, form-dialog.tsx, ...
 features/
   auth/
     actions.ts      Server Actions: login, register, logout
@@ -57,7 +56,14 @@ features/
     actions.ts      Server Actions: create, update, delete
     schemas.ts      zod validation, same rules as the API
     server/         bucketsApi (/api/buckets) and the page queries
-    ui/             BucketsTable, BucketForm and its dialog, delete dialog, badges
+    ui/             BucketsTable, BucketForm and its dialog, delete dialog, summary line, details sheet, page menu, badges
+  folders/
+    actions.ts      Server Actions: create, rename, move, delete
+    schemas.ts      zod validation, same rules as the API
+    tree.ts         tree, paths and move destinations built from the flat folder list
+    permissions.ts  who can change a folder: the bucket owner or its creator
+    server/         foldersApi (/api/buckets/{id}/folders, /api/folders) and the page query
+    ui/             FolderBrowser, FolderTree, breadcrumbs, folder list, dialogs, menu
 lib/
   api/              server-side API client and ApiError
   config.ts         server settings from the environment
@@ -99,9 +105,34 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - `/buckets` lists the buckets the user owns or is a member of. **New bucket** opens a dialog;
   the shared flag can only be chosen when creating, as in the API.
 - Each row has a menu with Open, Edit and Delete. Only the owner sees Edit and Delete.
-- `/buckets/<id>` shows the bucket's access, size, owner, members and dates. A bucket that does
-  not exist or is not accessible shows a not-found message.
+- `/buckets/<id>` has a compact header: the access badge, size, members and last change in one
+  line, **New folder** and a menu with Details, Edit bucket and Delete bucket (only the owner sees
+  Edit and Delete). Details opens a side panel with the description, owner and dates. The folders
+  come right below the header. A bucket that does not exist or is not accessible shows a
+  not-found message.
 - Business rules (duplicate names, the shared bucket limit of the tier, ownership) stay in the
   API. The forms show its messages, e.g. "The 'free' tier does not allow shared buckets."
 - After a change, the actions call `revalidatePath`, so the list and the details page show the
   new data without a reload.
+
+## Folders
+
+- The bucket page shows its folders: a tree on the left, the subfolders of the open folder on
+  the right and breadcrumbs above them. The open folder is in the URL
+  (`/buckets/<id>?folder=<folderId>`), so it survives a reload and can be shared. An unknown id,
+  e.g. a deleted folder, opens the bucket root.
+- The API returns all folders of a bucket as one flat list. `features/folders/tree.ts` builds the
+  tree, the breadcrumbs and the move destinations from `parentId`, so opening a folder needs no
+  extra request.
+- The open folder is read on the client (`useFolderPath` in `features/folders/ui/open-folder.ts`).
+  Folder links (`FolderLink`) only change the URL with `history.pushState`, which Next.js keeps in
+  sync with `useSearchParams`: the page is not rendered again and nothing is fetched. Back/Forward
+  work, and Ctrl/Cmd/middle click still open the folder in a new tab.
+- While a bucket loads, `loading.tsx` shows the same header, tree and table as the real page, with
+  placeholders for the bucket's data.
+- **New folder** creates a folder inside the open one. Each folder has a menu with Rename, Move
+  and Delete, shown only to the bucket owner and the folder's creator (the same rule as the API).
+- Move lists the bucket root and every folder with its full path, except the folder itself and
+  its subfolders. Deleting the open folder, or a folder above it, opens its parent.
+- Rename and Move both call `PUT /api/folders/{id}`, which replaces the name and the parent:
+  Rename sends the current parent and Move sends the current name.
