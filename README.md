@@ -56,7 +56,7 @@ features/
     actions.ts      Server Actions: create, update, delete
     schemas.ts      zod validation, same rules as the API
     server/         bucketsApi (/api/buckets) and the page queries
-    ui/             BucketsTable, BucketForm and its dialog, delete dialog, badges
+    ui/             BucketsTable, BucketForm and its dialog, delete dialog, summary line, details sheet, page menu, badges
   folders/
     actions.ts      Server Actions: create, rename, move, delete
     schemas.ts      zod validation, same rules as the API
@@ -105,8 +105,11 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - `/buckets` lists the buckets the user owns or is a member of. **New bucket** opens a dialog;
   the shared flag can only be chosen when creating, as in the API.
 - Each row has a menu with Open, Edit and Delete. Only the owner sees Edit and Delete.
-- `/buckets/<id>` shows the bucket's access, size, owner, members and dates. A bucket that does
-  not exist or is not accessible shows a not-found message.
+- `/buckets/<id>` has a compact header: the access badge, size, members and last change in one
+  line, **New folder** and a menu with Details, Edit bucket and Delete bucket (only the owner sees
+  Edit and Delete). Details opens a side panel with the description, owner and dates. The folders
+  come right below the header. A bucket that does not exist or is not accessible shows a
+  not-found message.
 - Business rules (duplicate names, the shared bucket limit of the tier, ownership) stay in the
   API. The forms show its messages, e.g. "The 'free' tier does not allow shared buckets."
 - After a change, the actions call `revalidatePath`, so the list and the details page show the
