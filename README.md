@@ -124,6 +124,12 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - The API returns all folders of a bucket as one flat list. `features/folders/tree.ts` builds the
   tree, the breadcrumbs and the move destinations from `parentId`, so opening a folder needs no
   extra request.
+- The open folder is read on the client (`useFolderPath` in `features/folders/ui/open-folder.ts`).
+  Folder links (`FolderLink`) only change the URL with `history.pushState`, which Next.js keeps in
+  sync with `useSearchParams`: the page is not rendered again and nothing is fetched. Back/Forward
+  work, and Ctrl/Cmd/middle click still open the folder in a new tab.
+- While a bucket loads, `loading.tsx` shows the same header, tree and table as the real page, with
+  placeholders for the bucket's data.
 - **New folder** creates a folder inside the open one. Each folder has a menu with Rename, Move
   and Delete, shown only to the bucket owner and the folder's creator (the same rule as the API).
 - Move lists the bucket root and every folder with its full path, except the folder itself and
