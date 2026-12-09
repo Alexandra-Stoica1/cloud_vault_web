@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { FolderBrowserSkeleton } from "@/features/folders/ui/folder-browser-skeleton"
 
 export default function BucketLoading() {
   return (
@@ -11,6 +12,7 @@ export default function BucketLoading() {
           <Skeleton key={index} className="h-20" />
         ))}
       </div>
+      <FolderBrowserSkeleton />
     </div>
   )
 }

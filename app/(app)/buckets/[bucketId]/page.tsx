@@ -1,18 +1,22 @@
-import { ArrowLeft, FileText } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 
 import { DetailGrid } from "@/components/detail-grid"
-import { EmptyState } from "@/components/empty-state"
 import { PageHeader } from "@/components/page-header"
 import { TextLink } from "@/components/text-link"
 import { requireUser } from "@/features/auth/server/session"
 import { getBucket } from "@/features/buckets/server/queries"
 import { BucketAccessBadge } from "@/features/buckets/ui/bucket-access-badge"
 import { BucketOwnerActions } from "@/features/buckets/ui/bucket-owner-actions"
+import { getFolders } from "@/features/folders/server/queries"
+import { FolderBrowser } from "@/features/folders/ui/folder-browser"
 import { formatBytes, formatDate } from "@/lib/format"
-import { routes } from "@/lib/routes"
+import { FOLDER_PARAM, routes } from "@/lib/routes"
 
-type BucketPageProps = { params: Promise<{ bucketId: string }> }
+type BucketPageProps = {
+  params: Promise<{ bucketId: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
 
 export async function generateMetadata({
   params,
@@ -21,10 +25,18 @@ export async function generateMetadata({
   return { title: bucket.name }
 }
 
-export default async function BucketPage({ params }: BucketPageProps) {
-  const { bucketId } = await params
-  const [user, bucket] = await Promise.all([requireUser(), getBucket(bucketId)])
+export default async function BucketPage({
+  params,
+  searchParams,
+}: BucketPageProps) {
+  const [{ bucketId }, query] = await Promise.all([params, searchParams])
+  const [user, bucket, folders] = await Promise.all([
+    requireUser(),
+    getBucket(bucketId),
+    getFolders(bucketId),
+  ])
   const isOwner = bucket.owner.id === user.id
+  const folderParam = query[FOLDER_PARAM]
 
   return (
     <>
@@ -56,18 +68,12 @@ export default async function BucketPage({ params }: BucketPageProps) {
           { label: "Last updated", value: formatDate(bucket.updatedAt) },
         ]}
       />
-      <section aria-labelledby="files-heading" className="mt-8">
-        <h2 id="files-heading" className="mb-3 text-lg font-semibold">
-          Files
-        </h2>
-        <div className="rounded-lg border bg-card">
-          <EmptyState
-            icon={<FileText aria-hidden="true" />}
-            title="No files yet"
-            description="Uploading files to buckets is coming in a later version."
-          />
-        </div>
-      </section>
+      <FolderBrowser
+        bucket={bucket}
+        folders={folders}
+        folderId={typeof folderParam === "string" ? folderParam : null}
+        viewer={{ userId: user.id, isBucketOwner: isOwner }}
+      />
     </>
   )
 }
