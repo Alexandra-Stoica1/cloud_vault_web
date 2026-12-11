@@ -60,4 +60,16 @@ export const plansApi = {
       await apiRequestAsUser<CurrentPlanDto>("/api/subscriptions/me")
     )
   },
+
+  /**
+   * Moves the user to another plan. A paid plan is bought at once (the payment is
+   * simulated by the API) and lasts 30 days; the free plan ends the subscription.
+   */
+  async change(planId: string): Promise<CurrentPlan> {
+    const dto = await apiRequestAsUser<CurrentPlanDto>("/api/subscriptions", {
+      method: "POST",
+      body: { tier_id: planId },
+    })
+    return toCurrentPlan(dto)
+  },
 }

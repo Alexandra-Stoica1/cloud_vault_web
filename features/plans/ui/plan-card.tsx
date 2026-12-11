@@ -6,13 +6,14 @@ import { cn } from "@/lib/utils"
 
 import { isFreePlan, planFeatures, planName } from "../labels"
 import type { Plan } from "../types"
+import { ChangePlanButton } from "./change-plan-button"
 
 type PlanCardProps = {
   plan: Plan
   currentPlan: Plan
 }
 
-/** One plan with its price and its limits. */
+/** One plan with its price, its limits and the button that moves the user to it. */
 export function PlanCard({ plan, currentPlan }: PlanCardProps) {
   const isCurrent = plan.id === currentPlan.id
   const titleId = `plan-${plan.id}-title`
@@ -50,6 +51,9 @@ export function PlanCard({ plan, currentPlan }: PlanCardProps) {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="mt-8">
+        <ChangePlanButton plan={plan} currentPlan={currentPlan} />
       </div>
     </section>
   )

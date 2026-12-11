@@ -24,16 +24,19 @@ type ConfirmDialogProps = {
   title: string
   description: string
   confirmLabel: string
+  /** "destructive" (the default) for deletes, "default" for actions such as a purchase. */
+  confirmVariant?: "default" | "destructive"
   onConfirm: () => Promise<ConfirmResult>
 }
 
-/** Asks before a destructive action and keeps the dialog open if it fails. */
+/** Asks before an important action and keeps the dialog open if it fails. */
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   description,
   confirmLabel,
+  confirmVariant = "destructive",
   onConfirm,
 }: ConfirmDialogProps) {
   const [pending, startTransition] = useTransition()
@@ -63,7 +66,7 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
+            variant={confirmVariant}
             disabled={pending}
             onClick={confirm}
           >
