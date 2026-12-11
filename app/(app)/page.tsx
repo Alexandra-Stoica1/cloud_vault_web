@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 
 import { DetailGrid } from "@/components/detail-grid"
 import { PageHeader } from "@/components/page-header"
+import { TextLink } from "@/components/text-link"
 import { requireUser } from "@/features/auth/server/session"
 import { formatDate } from "@/lib/format"
+import { routes } from "@/lib/routes"
 
 export const metadata: Metadata = { title: "Home" }
 
@@ -20,7 +22,11 @@ export default async function HomePage() {
         items={[
           {
             label: "Plan",
-            value: <span className="capitalize">{user.tier}</span>,
+            value: (
+              <TextLink href={routes.plans} className="capitalize">
+                {user.tier}
+              </TextLink>
+            ),
           },
           {
             label: "Email",

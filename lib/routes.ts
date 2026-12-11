@@ -6,6 +6,7 @@ export const routes = {
   login: "/login",
   register: "/register",
   buckets: "/buckets",
+  plans: "/plans",
   /** The bucket page; with a folder id it opens that folder. */
   bucket: (bucketId: string, folderId?: string | null) => {
     const path = `/buckets/${encodeURIComponent(bucketId)}`
