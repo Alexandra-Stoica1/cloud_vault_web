@@ -4,11 +4,17 @@ import { PageHeader } from "@/components/page-header"
 import { getCurrentPlan, getPlans } from "@/features/plans/server/queries"
 import { CurrentPlanCard } from "@/features/plans/ui/current-plan-card"
 import { PlanCard } from "@/features/plans/ui/plan-card"
+import { getTransactions } from "@/features/transactions/server/queries"
+import { TransactionsTable } from "@/features/transactions/ui/transactions-table"
 
 export const metadata: Metadata = { title: "Plans" }
 
 export default async function PlansPage() {
-  const [current, plans] = await Promise.all([getCurrentPlan(), getPlans()])
+  const [current, plans, transactions] = await Promise.all([
+    getCurrentPlan(),
+    getPlans(),
+    getTransactions(),
+  ])
 
   return (
     <>
@@ -23,6 +29,15 @@ export default async function PlansPage() {
             <PlanCard key={plan.id} plan={plan} currentPlan={current.plan} />
           ))}
         </div>
+        <section aria-labelledby="payment-history-title">
+          <h2
+            id="payment-history-title"
+            className="mb-3 text-base font-semibold"
+          >
+            Payment history
+          </h2>
+          <TransactionsTable transactions={transactions} />
+        </section>
       </div>
     </>
   )

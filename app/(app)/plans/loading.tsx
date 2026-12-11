@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 
-/** Same layout as the plans page: the current plan and three plan cards. */
+/** Same layout as the plans page: the current plan, three plan cards and the payments. */
 export default function PlansLoading() {
   return (
     <>
@@ -26,8 +26,22 @@ export default function PlansLoading() {
                 <Skeleton className="h-4 w-5/6" />
                 <Skeleton className="h-4 w-4/6" />
               </div>
+              <Skeleton className="mt-8 h-9 w-full" />
             </div>
           ))}
+        </div>
+        <div>
+          <Skeleton className="mb-3 h-5 w-36" />
+          <div className="divide-y rounded-lg border bg-card">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="flex items-center gap-4 px-4 py-4">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-5 w-14" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </>
