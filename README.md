@@ -37,7 +37,7 @@ To run the production build so it can be opened from other devices on the networ
 ```
 app/
   (auth)/           login and register pages (guests only)
-  (app)/            pages for signed-in users: home, buckets, bucket details
+  (app)/            pages for signed-in users: home, buckets, bucket details, plans
   error.tsx         error page with a Try again button
 components/
   ui/               shadcn components
@@ -64,12 +64,22 @@ features/
     permissions.ts  who can change a folder: the bucket owner or its creator
     server/         foldersApi (/api/buckets/{id}/folders, /api/folders) and the page query
     ui/             FolderBrowser, FolderTree, breadcrumbs, folder list, dialogs, menu
+  plans/
+    actions.ts      Server Action: change the plan
+    labels.ts       plan name, price and limit labels shared by the cards
+    types.ts        Plan, Subscription, CurrentPlan
+    server/         plansApi (/api/tiers, /api/subscriptions) and the page queries
+    ui/             CurrentPlanCard, PlanCard, ChangePlanButton and its confirm dialog
+  transactions/
+    types.ts        Transaction, TransactionStatus
+    server/         transactionsApi (/api/transactions) and the page query
+    ui/             TransactionsTable with the status badges
 lib/
   api/              server-side API client and ApiError
   config.ts         server settings from the environment
   routes.ts         route paths and safe redirects
   forms.ts          FormState and form helpers shared by all Server Actions
-  format.ts         size and date formatting
+  format.ts         size, date and money formatting
 proxy.ts            session refresh and redirects before every page
 ```
 
@@ -136,3 +146,27 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
   its subfolders. Deleting the open folder, or a folder above it, opens its parent.
 - Rename and Move both call `PUT /api/folders/{id}`, which replaces the name and the parent:
   Rename sends the current parent and Move sends the current name.
+
+## Plans and payments
+
+- `/plans` (Plans in the sidebar, or the plan on the home page) shows three parts:
+  - **Current plan:** its name, the date the subscription ends (none on the free plan), a bar
+    with the storage used in personal buckets out of the plan limit, and the shared buckets
+    used. Storage above the limit, e.g. after a plan expired, is shown in red with the amount
+    over it.
+  - **Plans:** a card for each plan from `GET /api/tiers`, with its price for 30 days, storage,
+    maximum file size and shared buckets. The current plan is highlighted.
+  - **Payment history:** the payments from `GET /api/transactions`, newest first, with the
+    date, plan, amount and status (Paid, Pending, Failed, Refunded).
+- A more expensive plan has an **Upgrade** button and a cheaper one a **Switch** button. A
+  confirm dialog says what happens before `POST /api/subscriptions` is called:
+  - a paid plan is paid at once (the payment is simulated by the API) and lasts 30 days;
+  - the free plan ends the subscription;
+  - the remaining days of the current paid plan are not refunded.
+- The API refuses a plan whose limits are below what the user already uses (storage or shared
+  buckets). The dialog stays open and shows its message, e.g. "You use 6 GB, which is 1 GB more
+  than the 5 GB of the 'free' plan."
+- After a change, the action revalidates the whole signed-in area, so the plans page, the home
+  page and the payment history show the new plan without a reload.
+- A subscription is not renewed automatically. The API moves an expired plan back to free at the
+  next sign-in or token refresh; to keep it, the user buys the plan again.
