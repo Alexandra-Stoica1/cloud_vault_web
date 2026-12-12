@@ -3,6 +3,11 @@
 import { FolderOpen } from "lucide-react"
 
 import { EmptyState } from "@/components/empty-state"
+import { FormAlert } from "@/components/form/form-alert"
+import { Button } from "@/components/ui/button"
+import { FileList } from "@/features/files/ui/file-list"
+import { FileListSkeleton } from "@/features/files/ui/file-list-skeleton"
+import { useFolderFiles } from "@/features/files/ui/files-store"
 
 import type { FolderViewer } from "../permissions"
 import { childFolders } from "../tree"
@@ -20,13 +25,16 @@ type FolderBrowserProps = {
 }
 
 /**
- * The bucket's contents: breadcrumbs, the folder tree and the open folder's subfolders.
- * The open folder comes from the URL, so opening one needs no request to the server.
+ * The bucket's contents: breadcrumbs, the folder tree, then the open folder's subfolders
+ * and files. The open folder comes from the URL, so opening one needs no page request;
+ * its files are loaded by the browser and kept while the user moves around.
  */
 export function FolderBrowser({ bucket, folders, viewer }: FolderBrowserProps) {
   const path = useFolderPath(folders)
   const current = path.at(-1) ?? null
   const subfolders = childFolders(folders, current?.id ?? null)
+  const { files, error, retry } = useFolderFiles(bucket.id, current?.id ?? null)
+  const isEmpty = subfolders.length === 0 && files?.length === 0
 
   return (
     <section aria-label="Bucket contents">
@@ -46,21 +54,39 @@ export function FolderBrowser({ bucket, folders, viewer }: FolderBrowserProps) {
           />
         </aside>
         <div className="min-w-0 overflow-hidden rounded-lg border bg-card">
-          {subfolders.length > 0 ? (
-            <FolderList
-              folders={subfolders}
-              allFolders={folders}
-              viewer={viewer}
-            />
-          ) : (
+          {error && (
+            <div className="flex flex-wrap items-center gap-3 p-4">
+              <FormAlert message={error} className="flex-1" />
+              <Button variant="outline" className="h-10" onClick={retry}>
+                Try again
+              </Button>
+            </div>
+          )}
+          {isEmpty ? (
             <EmptyState
               icon={<FolderOpen aria-hidden="true" />}
               title="This folder is empty"
-              description="Create a folder to organize this bucket. Uploading files is coming in a later version."
+              description="Create a folder to organize this bucket."
               action={
                 <CreateFolderButton bucketId={bucket.id} folders={folders} />
               }
             />
+          ) : (
+            <>
+              {subfolders.length > 0 && (
+                <FolderList
+                  folders={subfolders}
+                  allFolders={folders}
+                  viewer={viewer}
+                />
+              )}
+              {files === null && !error && <FileListSkeleton />}
+              {files && files.length > 0 && (
+                <div className={subfolders.length > 0 ? "border-t" : undefined}>
+                  <FileList files={files} />
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
