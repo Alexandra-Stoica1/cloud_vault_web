@@ -97,7 +97,7 @@ export function FolderBrowser({
               {files === null && !error && <FileListSkeleton />}
               {files && files.length > 0 && (
                 <div className={subfolders.length > 0 ? "border-t" : undefined}>
-                  <FileList files={files} />
+                  <FileList files={files} folders={folders} viewer={viewer} />
                 </div>
               )}
             </>
