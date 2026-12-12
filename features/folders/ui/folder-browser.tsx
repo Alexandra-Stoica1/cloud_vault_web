@@ -1,13 +1,13 @@
 "use client"
 
-import { FolderOpen } from "lucide-react"
-
 import { EmptyState } from "@/components/empty-state"
 import { FormAlert } from "@/components/form/form-alert"
 import { Button } from "@/components/ui/button"
 import { FileList } from "@/features/files/ui/file-list"
 import { FileListSkeleton } from "@/features/files/ui/file-list-skeleton"
 import { useFolderFiles } from "@/features/files/ui/files-store"
+import { UploadButton } from "@/features/files/ui/upload-button"
+import { FolderOpen } from "lucide-react"
 
 import type { FolderViewer } from "../permissions"
 import { childFolders } from "../tree"
@@ -22,6 +22,8 @@ type FolderBrowserProps = {
   bucket: { id: string; name: string }
   folders: Folder[]
   viewer: FolderViewer
+  /** The largest file the user's plan accepts, for the upload dialog. */
+  maxFileSizeBytes: number
 }
 
 /**
@@ -29,7 +31,12 @@ type FolderBrowserProps = {
  * and files. The open folder comes from the URL, so opening one needs no page request;
  * its files are loaded by the browser and kept while the user moves around.
  */
-export function FolderBrowser({ bucket, folders, viewer }: FolderBrowserProps) {
+export function FolderBrowser({
+  bucket,
+  folders,
+  viewer,
+  maxFileSizeBytes,
+}: FolderBrowserProps) {
   const path = useFolderPath(folders)
   const current = path.at(-1) ?? null
   const subfolders = childFolders(folders, current?.id ?? null)
@@ -66,9 +73,16 @@ export function FolderBrowser({ bucket, folders, viewer }: FolderBrowserProps) {
             <EmptyState
               icon={<FolderOpen aria-hidden="true" />}
               title="This folder is empty"
-              description="Create a folder to organize this bucket."
+              description="Upload files here or create a folder to organize this bucket."
               action={
-                <CreateFolderButton bucketId={bucket.id} folders={folders} />
+                <div className="flex flex-wrap justify-center gap-2">
+                  <CreateFolderButton bucketId={bucket.id} folders={folders} />
+                  <UploadButton
+                    bucketId={bucket.id}
+                    folders={folders}
+                    maxFileSizeBytes={maxFileSizeBytes}
+                  />
+                </div>
               }
             />
           ) : (
