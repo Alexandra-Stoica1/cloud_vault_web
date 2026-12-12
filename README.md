@@ -37,7 +37,7 @@ To run the production build so it can be opened from other devices on the networ
 ```
 app/
   (auth)/           login and register pages (guests only)
-  (app)/            pages for signed-in users: home, buckets, bucket details, plans
+  (app)/            pages for signed-in users: home, buckets, bucket details (with the files route), plans
   error.tsx         error page with a Try again button
 components/
   ui/               shadcn components
@@ -57,6 +57,13 @@ features/
     schemas.ts      zod validation, same rules as the API
     server/         bucketsApi (/api/buckets) and the page queries
     ui/             BucketsTable, BucketForm and its dialog, delete dialog, summary line, details sheet, page menu, badges
+  files/
+    actions.ts      Server Actions: start, confirm and cancel an upload, download link, rename, move, delete
+    upload.ts       the three upload steps; the file goes from the browser straight to MinIO
+    schemas.ts      zod validation, same rules as the API
+    permissions.ts  who can change a file: the bucket owner or its uploader
+    server/         filesApi (/api/buckets/{id}/files, /api/files)
+    ui/             FileList, upload dialog, preview, dialogs, menu, the per-folder files store
   folders/
     actions.ts      Server Actions: create, rename, move, delete
     schemas.ts      zod validation, same rules as the API
@@ -146,6 +153,30 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
   its subfolders. Deleting the open folder, or a folder above it, opens its parent.
 - Rename and Move both call `PUT /api/folders/{id}`, which replaces the name and the parent:
   Rename sends the current parent and Move sends the current name.
+
+## Files
+
+- The open folder shows its subfolders first, then its files with their size, type and upload
+  date. Opening a folder only changes the URL, so the browser loads its files from
+  `GET /buckets/<id>/files?folder=<folderId>`, a route handler that calls
+  `GET /api/buckets/{id}/files` with the session cookie. The files of each folder are kept while
+  the user moves around and are loaded again after an upload, rename, move or delete.
+- **Upload** (in the header, or in an empty folder) opens a dialog with a file picker and drag
+  and drop. It shows the largest file the plan accepts and marks larger files before anything is
+  sent. Each file is uploaded in three steps:
+  1. `POST /api/buckets/{id}/files/uploads`: the API checks the name, the plan's file size and the
+     storage quota, saves the file as pending and returns a presigned POST;
+  2. the browser sends the file straight to MinIO, with every presigned field first and the file
+     last, and shows the progress;
+  3. `POST /api/files/{id}/confirm`: the API checks the size and the content (executables are
+     refused) and the file becomes ready.
+- If step 2 fails, the pending file is deleted so it does not keep its space. MinIO must allow the
+  web app's origin (`MINIO_CORS_ALLOW_ORIGIN=http://localhost:3000` in the API).
+- A click on a file opens the preview: images, PDFs, video and audio are shown in the page with an
+  inline link from `GET /api/files/{id}/download?inline=true`. Other types offer a download.
+- Each file has a menu with Preview and Download. Rename, Move and Delete are shown only to the
+  bucket owner and the uploader. Rename and Move both call `PUT /api/files/{id}`. After an upload
+  or a delete, the bucket size in the header is updated.
 
 ## Plans and payments
 
