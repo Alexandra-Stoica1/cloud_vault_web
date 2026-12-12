@@ -1,11 +1,16 @@
 "use client"
 
-import { Download, FileQuestion, LoaderCircle } from "lucide-react"
+import {
+  Download,
+  ExternalLink,
+  FileQuestion,
+  LoaderCircle,
+} from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { EmptyState } from "@/components/empty-state"
 import { FormAlert } from "@/components/form/form-alert"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
     Dialog,
     DialogContent,
@@ -14,6 +19,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { formatBytes, formatDate } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 import { getDownloadLinkAction } from "../actions"
 import type { DownloadLink, FileItem } from "../types"
@@ -44,7 +50,7 @@ function Preview({ file, link }: { file: FileItem; link: DownloadLink }) {
       <iframe
         title={file.filename}
         src={link.url}
-        className="h-[60vh] w-full rounded-lg bg-card"
+        className="h-[calc(100vh-14rem)] w-full rounded-lg bg-card"
       />
     )
   }
@@ -78,6 +84,8 @@ export function FilePreviewDialog({
   const [link, setLink] = useState<DownloadLink | null>(null)
   const [error, setError] = useState<string>()
   const [downloading, setDownloading] = useState(false)
+  // A PDF is read page by page: it gets a wider dialog and almost all of the height.
+  const isPdf = file.mimeType === "application/pdf"
 
   useEffect(() => {
     if (!open) return
@@ -101,7 +109,7 @@ export function FilePreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className={isPdf ? "sm:max-w-5xl" : "sm:max-w-3xl"}>
         <DialogHeader>
           <DialogTitle className="truncate pr-8">{file.filename}</DialogTitle>
           <DialogDescription>
@@ -109,7 +117,12 @@ export function FilePreviewDialog({
             {formatDate(file.createdAt)}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-72 items-center justify-center rounded-lg bg-muted p-4">
+        <div
+          className={cn(
+            "flex items-center justify-center rounded-lg bg-muted",
+            isPdf && link ? "p-0" : "min-h-72 p-4"
+          )}
+        >
           {link ? (
             <Preview file={file} link={link} />
           ) : (
@@ -122,7 +135,19 @@ export function FilePreviewDialog({
           )}
         </div>
         <FormAlert message={error} />
-        <div className="flex justify-end">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {link?.inline && (
+            // The browser's own viewer on the whole screen, e.g. for a long PDF.
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: "outline" }), "h-10")}
+            >
+              <ExternalLink aria-hidden="true" />
+              Open in new tab
+            </a>
+          )}
           <Button
             variant="outline"
             className="h-10"
