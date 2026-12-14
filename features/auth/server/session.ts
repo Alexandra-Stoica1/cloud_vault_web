@@ -5,8 +5,8 @@ import { redirect } from "next/navigation"
 import { cache } from "react"
 
 import { isApiError } from "@/lib/api/errors"
-import { loginUrl } from "@/lib/routes"
 
+import { loginUrl, sessionExpiredUrl } from "@/lib/routes"
 import type { User } from "../types"
 import { authApi } from "./auth-api"
 import { readSessionTokens } from "./session-cookies"
@@ -33,9 +33,14 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   }
 })
 
-/** The signed-in user; redirects to the login page when there is none. */
+/**
+ * The signed-in user; redirects to the login page when there is none. When the cookie
+ * is there but the API rejects it, the cookie is removed first (see /session/expired),
+ * otherwise the proxy would send the user from the login page back here.
+ */
 export async function requireUser(nextPath?: string): Promise<User> {
   const user = await getCurrentUser()
-  if (!user) redirect(loginUrl(nextPath))
-  return user
+  if (user) return user
+  if (await getAccessToken()) redirect(sessionExpiredUrl(nextPath))
+  redirect(loginUrl(nextPath))
 }
