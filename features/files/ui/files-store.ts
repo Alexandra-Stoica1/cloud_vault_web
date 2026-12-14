@@ -55,6 +55,11 @@ async function load(bucketId: string, folderId: string | null) {
   if (folderId) url.searchParams.set(FOLDER_PARAM, folderId)
   try {
     const response = await fetch(url, { cache: "no-store" })
+    // The session was rejected: the route sent the request on to the login page.
+    if (response.redirected) {
+      window.location.assign(response.url)
+      return
+    }
     const body = await response.json()
     if (!response.ok) throw new Error(body?.message ?? LOAD_FAILED)
     setEntry(key, { files: body, loading: false, error: null, stale: false })
