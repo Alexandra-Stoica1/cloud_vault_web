@@ -14,12 +14,12 @@ import type { FolderViewer } from "@/features/folders/permissions"
 import type { Folder } from "@/features/folders/types"
 import { formatBytes, formatDate } from "@/lib/format"
 
+import { Badge } from "@/components/ui/badge"
 import { fileIcon, fileTypeLabel } from "../labels"
 import { canManageFile } from "../permissions"
 import type { FileItem } from "../types"
 import { FileActionsMenu } from "./file-actions-menu"
 import { FilePreviewDialog } from "./file-preview-dialog"
-
 type FileListProps = {
   files: FileItem[]
   /** Every folder of the bucket, for the move dialog. */
@@ -63,6 +63,14 @@ export function FileList({ files, folders, viewer }: FileListProps) {
                     <span className="max-w-40 min-w-0 truncate sm:max-w-sm">
                       {file.filename}
                     </span>
+                    {file.isDuplicate && (
+                      <Badge
+                        variant="secondary"
+                        title="Same content as another of your files: stored once"
+                      >
+                        Duplicate
+                      </Badge>
+                    )}
                   </button>
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">

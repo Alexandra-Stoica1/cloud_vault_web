@@ -10,6 +10,8 @@ export type FileItem = {
   sizeBytes: number
   /** Detected from the content when the upload is confirmed, e.g. "image/png". */
   mimeType: string | null
+  /** Same content as another file of the uploader: one stored copy is shared. */
+  isDuplicate: boolean
   createdAt: string
 }
 

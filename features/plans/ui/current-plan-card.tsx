@@ -12,8 +12,17 @@ function sharedBucketsUsage(used: number, limit: number | null) {
   return `${used} of ${limit} shared ${limit === 1 ? "bucket" : "buckets"}`
 }
 
+type CurrentPlanCardProps = {
+  current: CurrentPlan
+  /** Size of the shared buckets the user owns; it does not count toward the limit. */
+  sharedUsedBytes: number
+}
+
 /** The user's plan, when it ends and how much of it is used. */
-export function CurrentPlanCard({ current }: { current: CurrentPlan }) {
+export function CurrentPlanCard({
+  current,
+  sharedUsedBytes,
+}: CurrentPlanCardProps) {
   const { plan, subscription, usedBytes, sharedBuckets } = current
   const limit = plan.storageLimitBytes
   const isOver = usedBytes > limit
@@ -41,7 +50,7 @@ export function CurrentPlanCard({ current }: { current: CurrentPlan }) {
       <div className="mt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
           <span className="font-medium">
-            {formatBytes(usedBytes)} of {formatBytes(limit)}
+            {formatBytes(usedBytes)} of {formatBytes(limit)} in personal buckets
           </span>
           <span
             className={isOver ? "text-destructive" : "text-muted-foreground"}
@@ -71,6 +80,8 @@ export function CurrentPlanCard({ current }: { current: CurrentPlan }) {
 
       <p className="mt-4 text-sm text-muted-foreground">
         {sharedBucketsUsage(sharedBuckets, plan.maxSharedBuckets)}
+        {sharedBuckets > 0 &&
+          ` · ${formatBytes(sharedUsedBytes)} used, not counted toward the limit`}
       </p>
     </section>
   )

@@ -13,6 +13,7 @@ type FileDto = {
   filename: string
   size_bytes: number
   mime_type: string | null
+  is_duplicate: boolean
   status: string
   created_at: string
 }
@@ -33,6 +34,7 @@ function toFileItem(dto: FileDto): FileItem {
     filename: dto.filename,
     sizeBytes: dto.size_bytes,
     mimeType: dto.mime_type,
+    isDuplicate: dto.is_duplicate,
     createdAt: dto.created_at,
   }
 }
