@@ -21,7 +21,7 @@ export default function SettingsLoading() {
             <Skeleton className="h-4 w-full max-w-xl" />
             <Skeleton className="h-4 w-3/4 max-w-md" />
           </div>
-          <Skeleton className="h-[18px] w-8 rounded-full" />
+          <Skeleton className="h-4.5 w-8 rounded-full" />
         </div>
       </div>
     </>

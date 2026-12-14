@@ -37,7 +37,7 @@ To run the production build so it can be opened from other devices on the networ
 ```
 app/
   (auth)/           login and register pages (guests only)
-  (app)/            pages for signed-in users: home, buckets, bucket details (with the files route), plans
+  (app)/            pages for signed-in users: home, buckets, bucket details (with the files route), plans, settings
   error.tsx         error page with a Try again button
 components/
   ui/               shadcn components
@@ -77,6 +77,11 @@ features/
     types.ts        Plan, Subscription, CurrentPlan
     server/         plansApi (/api/tiers, /api/subscriptions) and the page queries
     ui/             CurrentPlanCard, PlanCard, ChangePlanButton and its confirm dialog
+  settings/
+    actions.ts      Server Action: turn deduplication on or off
+    types.ts        UserSettings
+    server/         settingsApi (/api/users/me/settings) and the page query
+    ui/             DedupSetting, the switch saved as soon as it changes
   transactions/
     types.ts        Transaction, TransactionStatus
     server/         transactionsApi (/api/transactions) and the page query
@@ -177,6 +182,8 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - Each file has a menu with Preview and Download. Rename, Move and Delete are shown only to the
   bucket owner and the uploader. Rename and Move both call `PUT /api/files/{id}`. After an upload
   or a delete, the bucket size in the header is updated.
+- A file stored as a duplicate (same content as another file of the uploader, with deduplication
+  on) has a **Duplicate** badge next to its name.
 
 ## Plans and payments
 
@@ -201,3 +208,14 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
   page and the payment history show the new plan without a reload.
 - A subscription is not renewed automatically. The API moves an expired plan back to free at the
   next sign-in or token refresh; to keep it, the user buys the plan again.
+
+## Settings
+
+- `/settings` (Settings in the sidebar) has the **Deduplication** switch, read with
+  `GET /api/users/me/settings`. It is off by default.
+- The switch is saved as soon as it changes (`PUT /api/users/me/settings`), with no Save button.
+  It shows the new value at once (`useOptimistic`); if the API refuses the change, it goes back to
+  the saved value and the message is shown under it.
+- Deduplication applies to new uploads: when the user uploads a file they already have, the API
+  keeps one stored copy and marks the new file as a duplicate. Duplicates still count toward the
+  storage, so the plan usage does not change.
