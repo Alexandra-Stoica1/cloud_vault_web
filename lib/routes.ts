@@ -8,6 +8,8 @@ export const routes = {
   buckets: "/buckets",
   plans: "/plans",
   settings: "/settings",
+  /** Removes the cookies of a session the API rejected, then opens the login page. */
+  sessionExpired: "/session/expired",
   /** The bucket page; with a folder id it opens that folder. */
   bucket: (bucketId: string, folderId?: string | null) => {
     const path = `/buckets/${encodeURIComponent(bucketId)}`
@@ -49,4 +51,10 @@ export function safeRedirectPath(
 export function loginUrl(nextPath?: string) {
   if (!nextPath || nextPath === routes.home) return routes.login
   return `${routes.login}?${NEXT_PARAM}=${encodeURIComponent(nextPath)}`
+}
+
+/** "/session/expired?next=/buckets" when the API rejected the session (401). */
+export function sessionExpiredUrl(nextPath?: string) {
+  if (!nextPath || nextPath === routes.home) return routes.sessionExpired
+  return `${routes.sessionExpired}?${NEXT_PARAM}=${encodeURIComponent(nextPath)}`
 }

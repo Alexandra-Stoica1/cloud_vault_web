@@ -11,8 +11,11 @@ import { guestOnlyRoutes, loginUrl, routes } from "@/lib/routes"
  * Pages and Server Actions still check the session themselves (see requireUser).
  */
 export async function proxy(request: NextRequest) {
-  const session = await resolveSession(request)
   const { pathname, search } = request.nextUrl
+  // This route removes the session cookies itself; redirecting it would undo that.
+  if (pathname === routes.sessionExpired) return NextResponse.next()
+
+  const session = await resolveSession(request)
   const isGuestRoute = guestOnlyRoutes.includes(pathname)
 
   let response: NextResponse
