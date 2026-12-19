@@ -14,9 +14,10 @@ function toSettings(dto: SettingsDto): UserSettings {
   return { dedupEnabled: dto.dedup_enabled, updatedAt: dto.updated_at }
 }
 
-const SETTINGS_PATH = "/api/users/me/settings"
+const ACCOUNT_PATH = "/api/users/me"
+const SETTINGS_PATH = `${ACCOUNT_PATH}/settings`
 
-/** Typed wrappers around /api/users/me/settings, called as the signed-in user. */
+/** Typed wrappers around /api/users/me, called as the signed-in user. */
 export const settingsApi = {
   /** The user's preferences; deduplication is off by default. */
   async get(): Promise<UserSettings> {
@@ -32,5 +33,13 @@ export const settingsApi = {
       body: { dedup_enabled: values.dedupEnabled },
     })
     return toSettings(dto)
+  },
+
+  /**
+   * Deletes the account: the buckets the user owns are removed with their files, the
+   * user leaves the other shared buckets and every session is revoked.
+   */
+  async deleteAccount(): Promise<void> {
+    await apiRequestAsUser<void>(ACCOUNT_PATH, { method: "DELETE" })
   },
 }
