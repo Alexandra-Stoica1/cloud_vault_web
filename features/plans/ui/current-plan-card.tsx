@@ -1,4 +1,6 @@
+import { TextLink } from "@/components/text-link"
 import { formatBytes, formatDate } from "@/lib/format"
+import { routes } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 import { planName } from "../labels"
@@ -12,19 +14,39 @@ function sharedBucketsUsage(used: number, limit: number | null) {
   return `${used} of ${limit} shared ${limit === 1 ? "bucket" : "buckets"}`
 }
 
+/** "5 GB and 1 shared bucket": what the rewards bought with points add to the plan. */
+function rewardsLabel(extraBytes: number, extraBuckets: number) {
+  const parts = []
+  if (extraBytes > 0) parts.push(formatBytes(extraBytes))
+  if (extraBuckets > 0) {
+    parts.push(
+      `${extraBuckets} shared ${extraBuckets === 1 ? "bucket" : "buckets"}`
+    )
+  }
+  return parts.join(" and ")
+}
+
 type CurrentPlanCardProps = {
   current: CurrentPlan
   /** Size of the shared buckets the user owns; it does not count toward the limit. */
   sharedUsedBytes: number
 }
 
-/** The user's plan, when it ends and how much of it is used. */
+/**
+ * The user's plan, when it ends and how much of it is used. The limits include the
+ * rewards bought with points.
+ */
 export function CurrentPlanCard({
   current,
   sharedUsedBytes,
 }: CurrentPlanCardProps) {
-  const { plan, subscription, usedBytes, sharedBuckets } = current
-  const limit = plan.storageLimitBytes
+  const { plan, subscription, usedBytes, sharedBuckets, sharedBucketLimit } =
+    current
+  const limit = current.storageLimitBytes
+  const rewards = rewardsLabel(
+    limit - plan.storageLimitBytes,
+    (sharedBucketLimit ?? 0) - (plan.maxSharedBuckets ?? 0)
+  )
   const isOver = usedBytes > limit
   const percent = isOver ? 100 : Math.round((usedBytes / limit) * 100)
 
@@ -79,10 +101,16 @@ export function CurrentPlanCard({
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground">
-        {sharedBucketsUsage(sharedBuckets, plan.maxSharedBuckets)}
+        {sharedBucketsUsage(sharedBuckets, sharedBucketLimit)}
         {sharedBuckets > 0 &&
           ` · ${formatBytes(sharedUsedBytes)} used, not counted toward the limit`}
       </p>
+      {rewards && (
+        <p className="mt-1 text-sm text-muted-foreground">
+          Includes {rewards} bought with{" "}
+          <TextLink href={routes.points}>points</TextLink>.
+        </p>
+      )}
     </section>
   )
 }
