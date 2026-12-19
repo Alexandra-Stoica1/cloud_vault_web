@@ -27,23 +27,21 @@ export default async function PointsPage() {
       />
       <div className="space-y-8">
         <PointsOverview summary={summary} />
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-          <section aria-labelledby="points-history-title" className="min-w-0">
-            <h2
-              id="points-history-title"
-              className="mb-3 text-base font-semibold"
-            >
-              History
-            </h2>
-            <PointsHistoryTable activities={history} />
-          </section>
-          <section aria-labelledby="rewards-title">
-            <h2 id="rewards-title" className="mb-3 text-base font-semibold">
-              Rewards
-            </h2>
-            <RewardList rewards={rewards} balance={summary.balance} />
-          </section>
-        </div>
+        <section aria-labelledby="rewards-title">
+          <h2 id="rewards-title" className="mb-3 text-base font-semibold">
+            Rewards
+          </h2>
+          <RewardList rewards={rewards} balance={summary.balance} />
+        </section>
+        <section aria-labelledby="points-history-title">
+          <h2
+            id="points-history-title"
+            className="mb-3 text-base font-semibold"
+          >
+            History
+          </h2>
+          <PointsHistoryTable activities={history} />
+        </section>
       </div>
     </>
   )

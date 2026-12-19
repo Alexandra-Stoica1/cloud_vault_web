@@ -16,22 +16,14 @@ type RedeemRewardButtonProps = {
 
 /**
  * "Redeem" opens a confirm dialog that says what the reward costs and gives. The
- * button is disabled for a reward the API does not apply yet, or when the balance is
- * too low. The API checks the balance again; its message is shown in the dialog.
+ * button is disabled when the balance is too low. The API checks the balance again;
+ * its message is shown in the dialog.
  */
 export function RedeemRewardButton({
   reward,
   balance,
 }: RedeemRewardButtonProps) {
   const [open, setOpen] = useState(false)
-
-  if (!reward.available) {
-    return (
-      <Button variant="outline" className="w-full" disabled>
-        Coming soon
-      </Button>
-    )
-  }
 
   const missing = reward.costPoints - balance
   if (missing > 0) {

@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 
-/** Same layout as the points page: the balance and streak, the history and the rewards. */
+/** Same layout as the points page: the balance and streak, the rewards and the history. */
 export default function PointsLoading() {
   return (
     <>
@@ -25,36 +25,32 @@ export default function PointsLoading() {
             </div>
           ))}
         </div>
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-          <div>
-            <Skeleton className="mb-3 h-5 w-20" />
-            <div className="divide-y rounded-lg border bg-card">
-              {Array.from({ length: 5 }, (_, index) => (
-                <div key={index} className="flex items-center gap-4 px-4 py-4">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 flex-1" />
-                  <Skeleton className="h-5 w-14" />
-                  <Skeleton className="h-4 w-10" />
+        <div>
+          <Skeleton className="mb-3 h-5 w-20" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="rounded-lg border bg-card p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-5 w-20" />
                 </div>
-              ))}
-            </div>
+                <Skeleton className="mt-2 h-4 w-40" />
+                <Skeleton className="mt-4 h-8 w-full" />
+              </div>
+            ))}
           </div>
-          <div>
-            <Skeleton className="mb-3 h-5 w-20" />
-            <div className="space-y-3">
-              {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className="rounded-lg border bg-card p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-4 w-32" />
-                      <Skeleton className="h-4 w-48" />
-                    </div>
-                    <Skeleton className="h-5 w-20" />
-                  </div>
-                  <Skeleton className="mt-4 h-8 w-full" />
-                </div>
-              ))}
-            </div>
+        </div>
+        <div>
+          <Skeleton className="mb-3 h-5 w-20" />
+          <div className="divide-y rounded-lg border bg-card">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="flex items-center gap-4 px-4 py-4">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-5 w-14" />
+                <Skeleton className="h-4 w-10" />
+              </div>
+            ))}
           </div>
         </div>
       </div>

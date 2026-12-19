@@ -12,9 +12,15 @@ type RewardListProps = {
   balance: number
 }
 
-/** The rewards, cheapest first, each with what it gives and its Redeem button. */
+/**
+ * The rewards the API applies, cheapest first, each with what it gives and its Redeem
+ * button. The others are listed by the API but cannot be redeemed yet, so they are
+ * left out.
+ */
 export function RewardList({ rewards, balance }: RewardListProps) {
-  if (rewards.length === 0) {
+  const available = rewards.filter((reward) => reward.available)
+
+  if (available.length === 0) {
     return (
       <div className="rounded-lg border bg-card">
         <EmptyState
@@ -27,19 +33,20 @@ export function RewardList({ rewards, balance }: RewardListProps) {
   }
 
   return (
-    <ul className="space-y-3">
-      {rewards.map((reward) => (
-        <li key={reward.id} className="rounded-lg border bg-card p-4">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {available.map((reward) => (
+        <li
+          key={reward.id}
+          className="flex flex-col rounded-lg border bg-card p-5"
+        >
           <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm font-medium">{reward.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {reward.benefit} · {durationLabel(reward.durationDays)}
-              </p>
-            </div>
+            <p className="text-sm font-medium">{reward.name}</p>
             <Badge variant="secondary">{pointsLabel(reward.costPoints)}</Badge>
           </div>
-          <div className="mt-4">
+          <p className="mt-1 text-sm text-muted-foreground">
+            {reward.benefit} · {durationLabel(reward.durationDays)}
+          </p>
+          <div className="mt-auto pt-4">
             <RedeemRewardButton reward={reward} balance={balance} />
           </div>
         </li>
