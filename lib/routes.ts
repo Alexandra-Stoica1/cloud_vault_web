@@ -7,6 +7,7 @@ export const routes = {
   register: "/register",
   buckets: "/buckets",
   plans: "/plans",
+  points: "/points",
   settings: "/settings",
   /** Removes the cookies of a session the API rejected, then opens the login page. */
   sessionExpired: "/session/expired",

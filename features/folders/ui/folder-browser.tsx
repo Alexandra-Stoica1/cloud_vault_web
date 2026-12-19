@@ -45,9 +45,12 @@ export function FolderBrowser({
 
   return (
     <section aria-label="Bucket contents">
-      <div className="mb-3">
-        <FolderBreadcrumbs bucket={bucket} path={path} />
-      </div>
+      {/* At the root the trail would only repeat the bucket name from the header. */}
+      {path.length > 0 && (
+        <div className="mb-3">
+          <FolderBreadcrumbs bucket={bucket} path={path} />
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="h-fit rounded-lg border bg-card p-3">
           <p className="mb-2 px-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">

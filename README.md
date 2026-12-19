@@ -37,12 +37,12 @@ To run the production build so it can be opened from other devices on the networ
 ```
 app/
   (auth)/           login and register pages (guests only)
-  (app)/            pages for signed-in users: home, buckets, bucket details (with the files route), plans, settings
+  (app)/            pages for signed-in users: home (in the (home) group, with its own loading skeleton), buckets, bucket details (with the files route), plans, points, settings
   error.tsx         error page with a Try again button
 components/
   ui/               shadcn components
   form/             FormField and the fields built on it (text, textarea, checkbox, select), SubmitButton, FormAlert
-  app/              application shell: sidebar, mobile menu, header, navigation links
+  app/              application shell: sidebar, mobile menu, header, navigation links, theme button
   page-header.tsx, empty-state.tsx, detail-grid.tsx, confirm-dialog.tsx, form-dialog.tsx, ...
 features/
   auth/
@@ -57,6 +57,8 @@ features/
     schemas.ts      zod validation, same rules as the API
     server/         bucketsApi (/api/buckets) and the page queries
     ui/             BucketsTable, BucketForm and its dialog, delete dialog, summary line, details sheet, page menu, badges
+  dashboard/
+    ui/             StorageCard, PointsCard and RecentBuckets for the home page
   files/
     actions.ts      Server Actions: start, confirm and cancel an upload, download link, rename, move, delete
     upload.ts       the three upload steps; the file goes from the browser straight to MinIO
@@ -77,6 +79,12 @@ features/
     types.ts        Plan, Subscription, CurrentPlan
     server/         plansApi (/api/tiers, /api/subscriptions) and the page queries
     ui/             CurrentPlanCard, PlanCard, ChangePlanButton and its confirm dialog
+  points/
+    actions.ts      Server Action: redeem a reward
+    labels.ts       points, days and reward duration labels
+    types.ts        PointsSummary, PointsActivity, Reward, Redemption
+    server/         pointsApi (/api/points) and the page queries
+    ui/             PointsOverview, PointsHistoryTable, RewardList, RedeemRewardButton and its confirm dialog
   settings/
     actions.ts      Server Action: turn deduplication on or off
     types.ts        UserSettings
@@ -122,6 +130,20 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
    `requireUser()`. The `next` parameter only accepts paths on this site.
 5. **Logout.** The action revokes the refresh token in the API and deletes both cookies.
 
+## Home
+
+- `/` greets the user and shows three parts:
+  - **Storage:** the plan, a bar with the storage used in personal buckets out of the limit and
+    the shared buckets used, from `GET /api/subscriptions/me`. The limits include the rewards
+    bought with points ("includes 5 GB from points"). Change plan opens `/plans`.
+  - **Points:** the balance and the login streak from `GET /api/points/me`. Rewards opens
+    `/points`.
+  - **Recent buckets:** the five buckets changed last, from `GET /api/buckets`, with their size,
+    last change and access. Each one opens its bucket page.
+- The storage bar is the same component as on the plans page (`StorageUsage`).
+- The page lives in the `(home)` route group, so its `loading.tsx` applies only to it and not to
+  the other pages under `(app)`.
+
 ## Buckets
 
 - `/buckets` lists the buckets the user owns or is a member of. **New bucket** opens a dialog;
@@ -140,7 +162,8 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 ## Folders
 
 - The bucket page shows its folders: a tree on the left, the subfolders of the open folder on
-  the right and breadcrumbs above them. The open folder is in the URL
+  the right and, inside a folder, breadcrumbs above them (at the root they would only repeat
+  the bucket name). The open folder is in the URL
   (`/buckets/<id>?folder=<folderId>`), so it survives a reload and can be shared. An unknown id,
   e.g. a deleted folder, opens the bucket root.
 - The API returns all folders of a bucket as one flat list. `features/folders/tree.ts` builds the
@@ -189,9 +212,11 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 
 - `/plans` (Plans in the sidebar, or the plan on the home page) shows three parts:
   - **Current plan:** its name, the date the subscription ends (none on the free plan), a bar
-    with the storage used in personal buckets out of the plan limit, and the shared buckets
-    used. Storage above the limit, e.g. after a plan expired, is shown in red with the amount
-    over it.
+    with the storage used in personal buckets out of the limit, and the shared buckets used. The
+    limits come from `GET /api/subscriptions/me` and include the rewards bought with points, with
+    a line such as "Includes 25 GB and 1 shared bucket bought with points." Storage above the
+    limit, e.g. after a plan or a reward expired, is shown in red with the amount over it. A
+    small amount on a large plan still shows on the bar ("Less than 1% used").
   - **Plans:** a card for each plan from `GET /api/tiers`, with its price for 30 days, storage,
     maximum file size and shared buckets. The current plan is highlighted.
   - **Payment history:** the payments from `GET /api/transactions`, newest first, with the
@@ -209,6 +234,23 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - A subscription is not renewed automatically. The API moves an expired plan back to free at the
   next sign-in or token refresh; to keep it, the user buys the plan again.
 
+## Points
+
+- `/points` (Points in the sidebar) shows:
+  - **Available balance** and **Login streak**, from `GET /api/points/me`, with the longest
+    streak and the days left to the 7-day bonus;
+  - **Rewards:** the rewards from `GET /api/points/rewards` that the API applies, cheapest
+    first, as a row of cards with what each gives, how long it lasts and its cost. The rewards
+    marked `available: false` cannot be redeemed yet, so they are not shown;
+  - **History:** the points earned and spent from `GET /api/points/me/history`, newest first. A
+    bought reward shows when it ends.
+- **Redeem** opens a confirm dialog that says what the reward costs and gives, then calls
+  `POST /api/points/me/redemptions`. The button is disabled when the balance is too low ("150
+  points more needed").
+- The API checks the balance again. If it refuses, the dialog stays open and shows its message.
+- After a redemption, the action revalidates the whole signed-in area, so the balance, the
+  history and the limits on the plans page change without a reload.
+
 ## Settings
 
 - `/settings` (Settings in the sidebar) has the **Deduplication** switch, read with
@@ -219,3 +261,9 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - Deduplication applies to new uploads: when the user uploads a file they already have, the API
   keeps one stored copy and marks the new file as a duplicate. Duplicates still count toward the
   storage, so the plan usage does not change.
+
+## Theme
+
+- The moon / sun button in the header, next to the account menu, switches between the light
+  and the dark theme. `next-themes` saves the choice in `localStorage`, so it stays after a
+  reload. The app starts in light.

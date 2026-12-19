@@ -20,6 +20,8 @@ type CurrentPlanDto = {
   subscription: { id: string; started_at: string; expires_at: string } | null
   used_bytes: number
   shared_buckets: number
+  storage_limit_bytes: number
+  shared_bucket_limit: number | null
 }
 
 function toPlan(dto: TierDto): Plan {
@@ -43,6 +45,8 @@ function toCurrentPlan(dto: CurrentPlanDto): CurrentPlan {
     },
     usedBytes: dto.used_bytes,
     sharedBuckets: dto.shared_buckets,
+    storageLimitBytes: dto.storage_limit_bytes,
+    sharedBucketLimit: dto.shared_bucket_limit,
   }
 }
 
@@ -54,7 +58,10 @@ export const plansApi = {
     return dtos.map(toPlan)
   },
 
-  /** The user's plan, its subscription and the storage and shared buckets used. */
+  /**
+   * The user's plan, its subscription, the storage and shared buckets used, and the
+   * limits with the rewards bought with points.
+   */
   async current(): Promise<CurrentPlan> {
     return toCurrentPlan(
       await apiRequestAsUser<CurrentPlanDto>("/api/subscriptions/me")
