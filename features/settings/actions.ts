@@ -1,7 +1,10 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 
+import { clearSessionCookies } from "@/features/auth/server/session-cookies"
 import { apiErrorState, type FormState } from "@/lib/forms"
 import { routes } from "@/lib/routes"
 
@@ -25,4 +28,19 @@ export async function setDedupAction(
   }
   revalidatePath(routes.settings)
   return { success: true }
+}
+
+/**
+ * Deletes the signed-in user's account and signs them out. The API has already revoked
+ * every refresh token, so only the cookies are removed here.
+ */
+export async function deleteAccountAction(): Promise<FormState<never>> {
+  try {
+    await settingsApi.deleteAccount()
+  } catch (error) {
+    return apiErrorState(error)
+  }
+  clearSessionCookies(await cookies())
+  // redirect() throws, so it must stay outside the try block.
+  redirect(routes.login)
 }
