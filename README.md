@@ -86,10 +86,10 @@ features/
     server/         pointsApi (/api/points) and the page queries
     ui/             PointsOverview, PointsHistoryTable, RewardList, RedeemRewardButton and its confirm dialog
   settings/
-    actions.ts      Server Action: turn deduplication on or off
+    actions.ts      Server Actions: turn deduplication on or off, delete the account
     types.ts        UserSettings
-    server/         settingsApi (/api/users/me/settings) and the page query
-    ui/             DedupSetting, the switch saved as soon as it changes
+    server/         settingsApi (/api/users/me) and the page query
+    ui/             DedupSetting, the switch saved as soon as it changes; DeleteAccountSetting and its confirm dialog
   transactions/
     types.ts        Transaction, TransactionStatus
     server/         transactionsApi (/api/transactions) and the page query
@@ -128,7 +128,8 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 4. **Protection.** The proxy redirects visitors without a session to `/login?next=<page>` and
    signed-in users away from `/login` and `/register`. Pages also check the session with
    `requireUser()`. The `next` parameter only accepts paths on this site.
-5. **Logout.** The action revokes the refresh token in the API and deletes both cookies.
+5. **Logout.** The action revokes the refresh token in the API and deletes both cookies. Deleting
+   the account from `/settings` ends the session the same way (see [Settings](#settings)).
 
 ## Home
 
@@ -261,6 +262,12 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - Deduplication applies to new uploads: when the user uploads a file they already have, the API
   keeps one stored copy and marks the new file as a duplicate. Duplicates still count toward the
   storage, so the plan usage does not change.
+- The **Account** card has **Delete account**. The dialog enables the delete only after the
+  user types their username, since the API does not ask for the password.
+- The action calls `DELETE /api/users/me`: the API deletes the buckets the user owns with their
+  files, takes the user out of the other shared buckets and revokes every session. The action
+  then removes the session cookies and opens the login page. If the API refuses, the dialog
+  stays open and shows its message.
 
 ## Theme
 
