@@ -1,30 +1,10 @@
 import { TextLink } from "@/components/text-link"
 import { formatBytes, formatDate } from "@/lib/format"
 import { routes } from "@/lib/routes"
-import { cn } from "@/lib/utils"
 
-import { planName } from "../labels"
+import { planName, rewardsLabel, sharedBucketsUsage } from "../labels"
 import type { CurrentPlan } from "../types"
-
-/** "1 of 2 shared buckets", "3 shared buckets" on an unlimited plan, or "No shared buckets". */
-function sharedBucketsUsage(used: number, limit: number | null) {
-  if (limit === null)
-    return `${used} shared ${used === 1 ? "bucket" : "buckets"}`
-  if (limit === 0 && used === 0) return "No shared buckets on this plan"
-  return `${used} of ${limit} shared ${limit === 1 ? "bucket" : "buckets"}`
-}
-
-/** "5 GB and 1 shared bucket": what the rewards bought with points add to the plan. */
-function rewardsLabel(extraBytes: number, extraBuckets: number) {
-  const parts = []
-  if (extraBytes > 0) parts.push(formatBytes(extraBytes))
-  if (extraBuckets > 0) {
-    parts.push(
-      `${extraBuckets} shared ${extraBuckets === 1 ? "bucket" : "buckets"}`
-    )
-  }
-  return parts.join(" and ")
-}
+import { StorageUsage } from "./storage-usage"
 
 type CurrentPlanCardProps = {
   current: CurrentPlan
@@ -40,15 +20,8 @@ export function CurrentPlanCard({
   current,
   sharedUsedBytes,
 }: CurrentPlanCardProps) {
-  const { plan, subscription, usedBytes, sharedBuckets, sharedBucketLimit } =
-    current
-  const limit = current.storageLimitBytes
-  const rewards = rewardsLabel(
-    limit - plan.storageLimitBytes,
-    (sharedBucketLimit ?? 0) - (plan.maxSharedBuckets ?? 0)
-  )
-  const isOver = usedBytes > limit
-  const percent = isOver ? 100 : Math.round((usedBytes / limit) * 100)
+  const { plan, subscription, sharedBuckets, sharedBucketLimit } = current
+  const rewards = rewardsLabel(current)
 
   return (
     <section
@@ -69,36 +42,11 @@ export function CurrentPlanCard({
         </p>
       </div>
 
-      <div className="mt-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span className="font-medium">
-            {formatBytes(usedBytes)} of {formatBytes(limit)} in personal buckets
-          </span>
-          <span
-            className={isOver ? "text-destructive" : "text-muted-foreground"}
-          >
-            {isOver
-              ? `${formatBytes(usedBytes - limit)} over the limit`
-              : `${100 - percent}% available`}
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Storage used"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          className="mt-2 h-2 overflow-hidden rounded-full bg-secondary"
-        >
-          <div
-            className={cn(
-              "h-full rounded-full",
-              isOver ? "bg-destructive" : "bg-primary"
-            )}
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      </div>
+      <StorageUsage
+        usedBytes={current.usedBytes}
+        limitBytes={current.storageLimitBytes}
+        className="mt-6"
+      />
 
       <p className="mt-4 text-sm text-muted-foreground">
         {sharedBucketsUsage(sharedBuckets, sharedBucketLimit)}
