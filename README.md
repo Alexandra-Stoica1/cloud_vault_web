@@ -162,7 +162,8 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 ## Folders
 
 - The bucket page shows its folders: a tree on the left, the subfolders of the open folder on
-  the right and breadcrumbs above them. The open folder is in the URL
+  the right and, inside a folder, breadcrumbs above them (at the root they would only repeat
+  the bucket name). The open folder is in the URL
   (`/buckets/<id>?folder=<folderId>`), so it survives a reload and can be shared. An unknown id,
   e.g. a deleted folder, opens the bucket root.
 - The API returns all folders of a bucket as one flat list. `features/folders/tree.ts` builds the
@@ -214,7 +215,8 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
     with the storage used in personal buckets out of the limit, and the shared buckets used. The
     limits come from `GET /api/subscriptions/me` and include the rewards bought with points, with
     a line such as "Includes 25 GB and 1 shared bucket bought with points." Storage above the
-    limit, e.g. after a plan or a reward expired, is shown in red with the amount over it.
+    limit, e.g. after a plan or a reward expired, is shown in red with the amount over it. A
+    small amount on a large plan still shows on the bar ("Less than 1% used").
   - **Plans:** a card for each plan from `GET /api/tiers`, with its price for 30 days, storage,
     maximum file size and shared buckets. The current plan is highlighted.
   - **Payment history:** the payments from `GET /api/transactions`, newest first, with the
@@ -237,13 +239,14 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - `/points` (Points in the sidebar) shows:
   - **Available balance** and **Login streak**, from `GET /api/points/me`, with the longest
     streak and the days left to the 7-day bonus;
+  - **Rewards:** the rewards from `GET /api/points/rewards` that the API applies, cheapest
+    first, as a row of cards with what each gives, how long it lasts and its cost. The rewards
+    marked `available: false` cannot be redeemed yet, so they are not shown;
   - **History:** the points earned and spent from `GET /api/points/me/history`, newest first. A
-    bought reward shows when it ends;
-  - **Rewards:** every reward from `GET /api/points/rewards`, cheapest first, with what it gives,
-    how long it lasts and its cost.
+    bought reward shows when it ends.
 - **Redeem** opens a confirm dialog that says what the reward costs and gives, then calls
   `POST /api/points/me/redemptions`. The button is disabled when the balance is too low ("150
-  points more needed") and for the rewards the API does not apply yet ("Coming soon").
+  points more needed").
 - The API checks the balance again. If it refuses, the dialog stays open and shows its message.
 - After a redemption, the action revalidates the whole signed-in area, so the balance, the
   history and the limits on the plans page change without a reload.
