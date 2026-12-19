@@ -42,7 +42,7 @@ app/
 components/
   ui/               shadcn components
   form/             FormField and the fields built on it (text, textarea, checkbox, select), SubmitButton, FormAlert
-  app/              application shell: sidebar, mobile menu, header, navigation links
+  app/              application shell: sidebar, mobile menu, header, navigation links, theme button
   page-header.tsx, empty-state.tsx, detail-grid.tsx, confirm-dialog.tsx, form-dialog.tsx, ...
 features/
   auth/
@@ -261,3 +261,9 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 - Deduplication applies to new uploads: when the user uploads a file they already have, the API
   keeps one stored copy and marks the new file as a duplicate. Duplicates still count toward the
   storage, so the plan usage does not change.
+
+## Theme
+
+- The moon / sun button in the header, next to the account menu, switches between the light
+  and the dark theme. `next-themes` saves the choice in `localStorage`, so it stays after a
+  reload. The app starts in light.
