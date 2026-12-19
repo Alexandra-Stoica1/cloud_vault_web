@@ -1,7 +1,7 @@
 "use client"
 
 import { LoaderCircle } from "lucide-react"
-import { useState, useTransition } from "react"
+import { useState, useTransition, type ReactNode } from "react"
 
 import { FormAlert } from "@/components/form/form-alert"
 import {
@@ -26,7 +26,11 @@ type ConfirmDialogProps = {
   confirmLabel: string
   /** "destructive" (the default) for deletes, "default" for actions such as a purchase. */
   confirmVariant?: "default" | "destructive"
+  /** Keeps the confirm button disabled, e.g. until a confirmation field is filled in. */
+  confirmDisabled?: boolean
   onConfirm: () => Promise<ConfirmResult>
+  /** Shown under the description, e.g. a field the user fills in to confirm. */
+  children?: ReactNode
 }
 
 /** Asks before an important action and keeps the dialog open if it fails. */
@@ -37,7 +41,9 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   confirmVariant = "destructive",
+  confirmDisabled = false,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string>()
@@ -62,12 +68,13 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <FormAlert message={error} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             variant={confirmVariant}
-            disabled={pending}
+            disabled={pending || confirmDisabled}
             onClick={confirm}
           >
             {pending && (
