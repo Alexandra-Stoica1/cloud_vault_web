@@ -1,5 +1,6 @@
 import { routes } from "@/lib/routes"
 import {
+  Coins,
   Gauge,
   HardDrive,
   Layers3,
@@ -18,6 +19,7 @@ export const navigation: NavItem[] = [
   { label: "Home", href: routes.home, icon: Gauge },
   { label: "Buckets", href: routes.buckets, icon: HardDrive },
   { label: "Plans", href: routes.plans, icon: Layers3 },
+  { label: "Points", href: routes.points, icon: Coins },
   { label: "Settings", href: routes.settings, icon: Settings },
 ]
 
