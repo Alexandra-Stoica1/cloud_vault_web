@@ -9,7 +9,11 @@ import { authApi } from "./auth-api"
  * carry the same refresh token, so they must share one refresh call.
  *
  * The result is kept for a few seconds for requests that were already on their way with
- * the old cookie. This works per server process, which is enough for `next start`.
+ * the old cookie. This works per server process, which is enough for one `next start`.
+ * With several instances behind a load balancer, two of them could refresh the same
+ * token and the user would be signed out everywhere: the pending refreshes would then
+ * have to be shared (e.g. in Redis), or the API would have to accept the previous token
+ * for a few seconds.
  */
 const REUSE_WINDOW_MS = 10_000
 

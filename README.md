@@ -125,7 +125,9 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 3. **Refresh.** When the access cookie has expired, `proxy.ts` calls `/api/auth/refresh` with the
    refresh token, sets the new cookies on the response and passes them to the page in the same
    request. The API rotates refresh tokens and revokes every session when an old one is reused,
-   so parallel requests with the same refresh token share a single refresh call.
+   so parallel requests with the same refresh token share a single refresh call. This sharing
+   works inside one server process: run a single `next start`, or share the pending refreshes
+   between the instances (e.g. in Redis) before running several behind a load balancer.
 4. **Protection.** The proxy redirects visitors without a session to `/login?next=<page>` and
    signed-in users away from `/login` and `/register`. Pages also check the session with
    `requireUser()`. The `next` parameter only accepts paths on this site. It is parsed like the
