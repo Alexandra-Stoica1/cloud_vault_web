@@ -23,7 +23,7 @@ export type CurrentPlan = {
   plan: Plan
   /** null on the free plan. */
   subscription: Subscription | null
-  /** Storage used in personal buckets, the part that counts toward the limit. */
+  /** Storage used in every bucket the user owns, personal and shared. */
   usedBytes: number
   sharedBuckets: number
   /** The plan's storage plus the storage bought with points that did not expire. */

@@ -8,7 +8,7 @@ import { StorageUsage } from "./storage-usage"
 
 type CurrentPlanCardProps = {
   current: CurrentPlan
-  /** Size of the shared buckets the user owns; it does not count toward the limit. */
+  /** Size of the shared buckets the user owns; already part of the storage used. */
   sharedUsedBytes: number
 }
 
@@ -51,7 +51,7 @@ export function CurrentPlanCard({
       <p className="mt-4 text-sm text-muted-foreground">
         {sharedBucketsUsage(sharedBuckets, sharedBucketLimit)}
         {sharedBuckets > 0 &&
-          ` · ${formatBytes(sharedUsedBytes)} used, not counted toward the limit`}
+          ` · ${formatBytes(sharedUsedBytes)} of the storage used is in them`}
       </p>
       {rewards && (
         <p className="mt-1 text-sm text-muted-foreground">

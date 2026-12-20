@@ -19,7 +19,7 @@ export default async function PlansPage() {
     getTransactions(),
     getBuckets(),
   ])
-  // Shared buckets do not count toward the limit, but their size is shown under it.
+  // Part of the storage used: the shared buckets the user owns count toward the limit too.
   const sharedUsedBytes = buckets
     .filter((bucket) => bucket.isShared && bucket.owner.id === user.id)
     .reduce((total, bucket) => total + bucket.usedBytes, 0)
