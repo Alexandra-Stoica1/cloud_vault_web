@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
-
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { routes } from "@/lib/routes"
+import { useState } from "react"
 
 import { deleteAccountAction } from "../actions"
 
@@ -38,7 +38,13 @@ export function DeleteAccountDialog({
       description="Your buckets and all of their folders and files will be permanently removed, also the shared ones. You will leave the buckets shared with you. This cannot be undone."
       confirmLabel="Delete account"
       confirmDisabled={typed !== username}
-      onConfirm={() => deleteAccountAction()}
+      onConfirm={async () => {
+        const result = await deleteAccountAction()
+        // A full page load, not a client navigation: nothing of the deleted account
+        // stays in the browser's memory.
+        if (result.success) window.location.replace(routes.login)
+        return result
+      }}
     >
       <Field>
         <FieldLabel htmlFor="delete-account-username">

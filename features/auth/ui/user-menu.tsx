@@ -1,8 +1,5 @@
 "use client"
 
-import { ChevronDown, LogOut } from "lucide-react"
-import { useTransition } from "react"
-
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -13,6 +10,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { routes } from "@/lib/routes"
+import { ChevronDown, LogOut } from "lucide-react"
+import { useTransition } from "react"
 
 import { logoutAction } from "../actions"
 import type { User } from "../types"
@@ -54,7 +54,14 @@ export function UserMenu({ user }: { user: Pick<User, "username" | "email"> }) {
         <DropdownMenuItem
           variant="destructive"
           disabled={signingOut}
-          onClick={() => startSignOut(() => logoutAction())}
+          onClick={() =>
+            startSignOut(async () => {
+              await logoutAction()
+              // A full page load, not a client navigation: nothing of this account
+              // (cached pages, file lists) stays in the browser's memory.
+              window.location.replace(routes.login)
+            })
+          }
         >
           <LogOut aria-hidden="true" />
           {signingOut ? "Signing out…" : "Sign out"}
