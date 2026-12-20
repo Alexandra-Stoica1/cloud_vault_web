@@ -26,6 +26,7 @@ Web front-end for CloudVault, built with Next.js 16, React 19, Tailwind CSS 4 an
 | `API_URL`               | FastAPI base URL. Only the Next.js server calls it, so no CORS is needed. |
 | `REFRESH_TOKEN_MAX_AGE` | Refresh cookie lifetime in seconds; keep it equal to the API setting.     |
 | `COOKIE_SECURE`         | Send cookies over HTTPS only. Defaults to `true` in production builds.    |
+| `STORAGE_URL`           | MinIO public URL (`S3_PUBLIC_ENDPOINT` in the API), allowed by the CSP.   |
 
 Useful scripts: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run build`.
 
@@ -124,19 +125,30 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 3. **Refresh.** When the access cookie has expired, `proxy.ts` calls `/api/auth/refresh` with the
    refresh token, sets the new cookies on the response and passes them to the page in the same
    request. The API rotates refresh tokens and revokes every session when an old one is reused,
-   so parallel requests with the same refresh token share a single refresh call.
+   so parallel requests with the same refresh token share a single refresh call. This sharing
+   works inside one server process: run a single `next start`, or share the pending refreshes
+   between the instances (e.g. in Redis) before running several behind a load balancer.
 4. **Protection.** The proxy redirects visitors without a session to `/login?next=<page>` and
    signed-in users away from `/login` and `/register`. Pages also check the session with
-   `requireUser()`. The `next` parameter only accepts paths on this site.
+   `requireUser()`. The `next` parameter only accepts paths on this site. It is parsed like the
+   browser parses it, so `//evil.com`, `/\evil.com`, `/<tab>/evil.com` and `/.//evil.com` all open
+   the home page instead.
 5. **Logout.** The action revokes the refresh token in the API and deletes both cookies. Deleting
    the account from `/settings` ends the session the same way (see [Settings](#settings)).
+6. **Headers.** `next.config.ts` sends a Content Security Policy with every response: scripts,
+   styles and fonts only from this site, uploads and previews also from `STORAGE_URL`, no
+   plugins, no framing (`frame-ancestors 'none'`, `X-Frame-Options: DENY`) and forms posted only
+   to this site. It also sends `X-Content-Type-Options: nosniff`,
+   `Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy` without camera,
+   microphone or location.
 
 ## Home
 
 - `/` greets the user and shows three parts:
-  - **Storage:** the plan, a bar with the storage used in personal buckets out of the limit and
-    the shared buckets used, from `GET /api/subscriptions/me`. The limits include the rewards
-    bought with points ("includes 5 GB from points"). Change plan opens `/plans`.
+  - **Storage:** the plan, a bar with the storage used in every bucket the user owns, personal
+    and shared, out of the limit, and the shared buckets used, from `GET /api/subscriptions/me`.
+    The limits include the rewards bought with points ("includes 5 GB from points"). Change plan
+    opens `/plans`.
   - **Points:** the balance and the login streak from `GET /api/points/me`. Rewards opens
     `/points`.
   - **Recent buckets:** the five buckets changed last, from `GET /api/buckets`, with their size,
@@ -213,11 +225,12 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
 
 - `/plans` (Plans in the sidebar, or the plan on the home page) shows three parts:
   - **Current plan:** its name, the date the subscription ends (none on the free plan), a bar
-    with the storage used in personal buckets out of the limit, and the shared buckets used. The
-    limits come from `GET /api/subscriptions/me` and include the rewards bought with points, with
-    a line such as "Includes 25 GB and 1 shared bucket bought with points." Storage above the
-    limit, e.g. after a plan or a reward expired, is shown in red with the amount over it. A
-    small amount on a large plan still shows on the bar ("Less than 1% used").
+    with the storage used in every bucket the user owns, personal and shared, out of the limit,
+    and the shared buckets used, with how much of the storage is in them. The limits come from
+    `GET /api/subscriptions/me` and include the rewards bought with points, with a line such as
+    "Includes 25 GB and 1 shared bucket bought with points." Storage above the limit, e.g. after a
+    plan or a reward expired, is shown in red with the amount over it. A small amount on a large
+    plan still shows on the bar ("Less than 1% used").
   - **Plans:** a card for each plan from `GET /api/tiers`, with its price for 30 days, storage,
     maximum file size and shared buckets. The current plan is highlighted.
   - **Payment history:** the payments from `GET /api/transactions`, newest first, with the

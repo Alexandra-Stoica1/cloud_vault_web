@@ -80,6 +80,11 @@ export async function registerAction(
   redirect(routes.home)
 }
 
+/**
+ * Revokes the refresh token in the API and deletes both cookies. The caller then opens
+ * the login page with a full page load (see UserMenu), so the pages and files cached in
+ * the browser's memory for this account are dropped.
+ */
 export async function logoutAction(): Promise<void> {
   const cookieStore = await cookies()
   const { refreshToken } = readSessionTokens(cookieStore)
@@ -88,5 +93,4 @@ export async function logoutAction(): Promise<void> {
     await authApi.logout(refreshToken).catch(() => undefined)
   }
   clearSessionCookies(cookieStore)
-  redirect(routes.login)
 }

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache"
 import { cookies } from "next/headers"
-import { redirect } from "next/navigation"
 
 import { clearSessionCookies } from "@/features/auth/server/session-cookies"
 import { apiErrorState, type FormState } from "@/lib/forms"
@@ -41,6 +40,6 @@ export async function deleteAccountAction(): Promise<FormState<never>> {
     return apiErrorState(error)
   }
   clearSessionCookies(await cookies())
-  // redirect() throws, so it must stay outside the try block.
-  redirect(routes.login)
+  // The dialog then opens the login page with a full page load.
+  return { success: true }
 }

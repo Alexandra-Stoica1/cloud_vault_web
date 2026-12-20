@@ -29,23 +29,33 @@ export const guestOnlyRoutes: readonly string[] = [
 /** The query parameter that remembers where to go back after signing in. */
 export const NEXT_PARAM = "next"
 
+/** Only used to parse a path; never requested. */
+const PARSE_BASE = "http://cloudvault.invalid"
+
 /**
- * Only allow redirects to a path on this site. "//evil.com" and "/\evil.com" are
- * treated by browsers as other domains, so they fall back to the home page.
+ * Only allow redirects to a path on this site; anything else falls back to the home
+ * page. The path is parsed the way the browser will read it, so tricks that look like
+ * a path but point to another domain are caught: "//evil.com", "/\evil.com", "/\t/evil.com"
+ * (browsers drop tabs and newlines) or "/.//evil.com" (it becomes "//evil.com").
  */
 export function safeRedirectPath(
   value: unknown,
   fallback: string = routes.home
 ) {
-  if (
-    typeof value === "string" &&
-    value.startsWith("/") &&
-    !value.startsWith("//") &&
-    !value.startsWith("/\\")
-  ) {
-    return value
+  if (typeof value !== "string" || !value.startsWith("/")) return fallback
+
+  let url: URL
+  try {
+    url = new URL(value, PARSE_BASE)
+  } catch {
+    return fallback
   }
-  return fallback
+  if (url.origin !== PARSE_BASE) return fallback
+
+  // The normalised path, the one the browser would open.
+  const path = url.pathname + url.search + url.hash
+  // "/.//evil.com" normalises to "//evil.com", which is another domain again.
+  return path.startsWith("//") ? fallback : path
 }
 
 /** "/login?next=/buckets" for a page that needs a signed-in user. */

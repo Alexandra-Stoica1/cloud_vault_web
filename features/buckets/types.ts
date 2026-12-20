@@ -8,7 +8,7 @@ export type Bucket = {
   id: string
   name: string
   description: string | null
-  /** Shared buckets have members; personal ones count toward the owner's quota. */
+  /** Shared buckets have members; every bucket counts toward the owner's quota. */
   isShared: boolean
   usedBytes: number
   owner: BucketOwner

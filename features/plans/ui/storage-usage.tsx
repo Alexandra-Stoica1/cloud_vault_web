@@ -20,8 +20,9 @@ function usageNote(usedBytes: number, limitBytes: number, percent: number) {
 }
 
 /**
- * "3.2 GB of 10 GB in personal buckets" with a bar and the space left. Storage above
- * the limit, e.g. after a plan or a reward expired, is shown in red.
+ * "3.2 GB of 10 GB in your buckets" with a bar and the space left. Personal and shared
+ * buckets the user owns both count. Storage above the limit, e.g. after a plan or a
+ * reward expired, is shown in red.
  */
 export function StorageUsage({
   usedBytes,
@@ -37,8 +38,7 @@ export function StorageUsage({
     <div className={className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
         <span className="font-medium">
-          {formatBytes(usedBytes)} of {formatBytes(limitBytes)} in personal
-          buckets
+          {formatBytes(usedBytes)} of {formatBytes(limitBytes)} in your buckets
         </span>
         <span className={isOver ? "text-destructive" : "text-muted-foreground"}>
           {usageNote(usedBytes, limitBytes, percent)}
