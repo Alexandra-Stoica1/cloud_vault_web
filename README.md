@@ -26,6 +26,7 @@ Web front-end for CloudVault, built with Next.js 16, React 19, Tailwind CSS 4 an
 | `API_URL`               | FastAPI base URL. Only the Next.js server calls it, so no CORS is needed. |
 | `REFRESH_TOKEN_MAX_AGE` | Refresh cookie lifetime in seconds; keep it equal to the API setting.     |
 | `COOKIE_SECURE`         | Send cookies over HTTPS only. Defaults to `true` in production builds.    |
+| `STORAGE_URL`           | MinIO public URL (`S3_PUBLIC_ENDPOINT` in the API), allowed by the CSP.   |
 
 Useful scripts: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run build`.
 
@@ -132,6 +133,12 @@ The app follows the backend-for-frontend pattern: the browser never sees the tok
    the home page instead.
 5. **Logout.** The action revokes the refresh token in the API and deletes both cookies. Deleting
    the account from `/settings` ends the session the same way (see [Settings](#settings)).
+6. **Headers.** `next.config.ts` sends a Content Security Policy with every response: scripts,
+   styles and fonts only from this site, uploads and previews also from `STORAGE_URL`, no
+   plugins, no framing (`frame-ancestors 'none'`, `X-Frame-Options: DENY`) and forms posted only
+   to this site. It also sends `X-Content-Type-Options: nosniff`,
+   `Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy` without camera,
+   microphone or location.
 
 ## Home
 
